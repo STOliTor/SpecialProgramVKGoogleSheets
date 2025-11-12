@@ -1,0 +1,13 @@
+package ru.sevanalite;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
+
+@SpringBootTest
+class SevanaLiteApplicationTests {
+
+    @Test
+    void contextLoads() {
+    }
+
+}
