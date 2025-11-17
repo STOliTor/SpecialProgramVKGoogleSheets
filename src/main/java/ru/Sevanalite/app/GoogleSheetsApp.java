@@ -89,7 +89,7 @@ public class GoogleSheetsApp extends Application {
         aboutButton.setOnAction(e -> onAbout(primaryStage));
 
         VBox root = new VBox(15); // 15 — отступ между кнопками
-        root.getChildren().addAll(requestCreaterButton, refreshDataButton, districtSowingButton, configButton, aboutButton);
+        root.getChildren().addAll( refreshDataButton, configButton, aboutButton);
         root.setStyle("-fx-padding: 20; -fx-alignment: center;");
         // Создаём сцену
         Scene scene = new Scene(root, 600, 600);
