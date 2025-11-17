@@ -1,4 +1,4 @@
-package ru.sevanalite;
+package ru.Sevanalite;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;

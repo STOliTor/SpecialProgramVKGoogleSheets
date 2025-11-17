@@ -1,0 +1,13 @@
+{
+  "type": "service_account",
+  "project_id": "lofty-mark-477212-d5",
+  "private_key_id": "233891d1aec139edde066bcffa32c69f09f637aa",
+  "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvAIBADANBgkqhkiG9w0BAQEFAASCBKYwggSiAgEAAoIBAQDBb1bXQIWIj0UJ\nq1WNAuFhOPI7ZTzcDiDMQmbQqKJIQVMQzt1mIIQO4Ue+wb4H8h36/cGPE/4sUVVk\nbkw+dlj7BSxlCO9rGcnPjwSjgZrpwykV+LEk0CGN9sOqA8Ueqp4IbMp1YAtCg9xL\nzxVpg6K1xapeG2xh6Q4yobJjraBjLcxKtEOH0n57NqlqVy45FI+OsFv7OgMnuM9e\nb0lPP/obVZFg5ZpuldCqzncz6lxxASfsGxPjwNmlU1T8QILA13ZTyviLc7tNSf/m\n80SfSgeYvfY97pTA+Mbl5dizapyku7Qs+8b23MecmSPX0dtL9P1usqof+DXQBgJ5\nbZOz/nn5AgMBAAECggEAA/8rEA5GHA7axjL/NOdN9RpuPd4vAlx73sCR+4Z6eOv5\nnYeqsS8jj2Ol/fnmlWcyKaMX3l8TQcLp9OXnByTenIwsMUe8m63IGtTpi3/UbbdR\nuGGftmMjCFoEi7Uhe+taUdH+omt6PBT5pqrYFkqpIGCdzy05oXHFcHQhGZhnL5lj\nviG/6LfiXSb66aH4Qxts832Vx1XM5Nx3OhxTK43RfhKhfSL/HJrk38Wz+1NA3wzy\ngl/+QEAjgauneZzkzF00SaDgezYIftaoUwX2RLEIIoJkobidDbF/srSH1Pm1UNsD\nb3mXIFSXHZJJyMx7vnkmUm+Z5FOSnJpAtb+kjLK2QQKBgQD/idZdNK/Grytmr3jz\nUi2l4jbI/qnFBPgad+FOAOchA2Lz3qE5EZj4ECIwDkcLuPOP1RbeUFlxx0Ce/1vq\n6lOMFKkd3xvBWCctqhCCJPOEViuMVS/S0YkutYGpu7WDPToeFd6LULKrMQ/oIgxd\nY2qyzxKq4PQdyyR+68iq7bBsOQKBgQDByMjoPrW2xiRYVNl59bsQupN4fLO9vSnx\n1PB4z+u1gGAoxBVmtVhBtZMcD7v/KA2tZFCJ8QFpLfzxQJ86U561RdYMF/t9rh46\nxeTzFR1hh7Zgt/JvWyl6Cz8lWTQQPzMTIHGaGHPmFZU30Wq9IX0Sq+2KeRXUQhCZ\ngbboSOn7wQKBgAVkfECVRwxTUAAnvc6sskfo4S0WqrB8rVupofiKblY1AxaQYSia\nJXc+p+oJsxgdPA6R+ZyRZ4HOKZ/xVZg8f6zaFsOJnMVUvebpytVkQDtPsjWQ6qRx\nRYrVy7mwO2FcnmhaH8si1dJlA6fraAVkfrDtS8CNZLloOwnuodpxj6KJAoGAe1G1\nWOafaSMK+hN1GoHge7LgKirhj3uT98vVBGz8yVJa31Z5cBUzhw1wAsmYj7YDjjZq\ncn4msbKMZ1MCgXG5bA53OtcAOmjV3/0TyAXF3s0oqMAmzeqrqHkDxFbSJQyzChb5\ndGDfUKqnfRAN5zIqj/lNf3OzCpLIUYgUyBmunYECgYBgU2mYwxc5+LKZfo+iyAkN\n0emGuBkDMB56f1jUzPGuWzyx2zRQJdCuhOAftc69H8agWcNo4fuEKeb3LbVWx1Td\n6X9ortB5B0cwbRpX+TV/htoNy/d9qz54wCOoX+jvu8xvR/HFZDAlc3u6OGe/4wGQ\nUhasbwRMSBuXKt9+jeOoGw==\n-----END PRIVATE KEY-----\n",
+  "client_email": "olga-service@lofty-mark-477212-d5.iam.gserviceaccount.com",
+  "client_id": "100757503786854470344",
+  "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+  "token_uri": "https://oauth2.googleapis.com/token",
+  "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+  "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/olga-service%40lofty-mark-477212-d5.iam.gserviceaccount.com",
+  "universe_domain": "googleapis.com"
+}
