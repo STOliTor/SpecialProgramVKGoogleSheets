@@ -18,6 +18,9 @@ public class TokenConfig {
     private String okToken;
     private String googleToken;
 
+    private String spreadsheetId;
+    private String sheetId;
+
     private final Properties properties = new Properties();
     private final File tokenFile;
 
@@ -47,6 +50,8 @@ public class TokenConfig {
             tgToken = properties.getProperty("tg.token", "");
             okToken = properties.getProperty("ok.token", "");
             googleToken = properties.getProperty("google.token", "");
+            spreadsheetId = properties.getProperty("spreadsheet.id", "");
+            sheetId = properties.getProperty("sheet.id", "");
         }
     }
 
@@ -56,22 +61,12 @@ public class TokenConfig {
             properties.setProperty("tg.token", tgToken);
             properties.setProperty("ok.token", okToken);
             properties.setProperty("google.token", googleToken);
+            properties.setProperty("spreadsheet.id", spreadsheetId);
+            properties.setProperty("sheet.id", sheetId);
             properties.store(os, "Updated tokens");
         } catch (IOException e) {
             e.printStackTrace();
         }
     }
 
-    // Геттеры и сеттеры
-    public String getVkToken() { return vkToken; }
-    public void setVkToken(String vkToken) { this.vkToken = vkToken; }
-
-    public String getTgToken() { return tgToken; }
-    public void setTgToken(String tgToken) { this.tgToken = tgToken; }
-
-    public String getOkToken() { return okToken; }
-    public void setOkToken(String okToken) { this.okToken = okToken; }
-
-    public String getGoogleToken() { return googleToken; }
-    public void setGoogleToken(String googleToken) { this.googleToken = googleToken; }
 }

@@ -10,26 +10,55 @@ import com.google.auth.oauth2.GoogleCredentials;
 import org.springframework.stereotype.Service;
 import ru.Sevanalite.entity.RequestPost;
 
+import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.security.GeneralSecurityException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Properties;
 
 @Service
 public class GoogleSheetsService {
 
 
-    private Sheets sheetsService;
+    private static final String CONFIG_FILE_PATH = "tokens.properties"; // Путь к файлу с конфигурацией
     private static final String APPLICATION_NAME = "Google Sheets Example";
     private static final List<String> SCOPES = Arrays.asList(SheetsScopes.SPREADSHEETS);
-    private static final String SPREADSHEET_ID = "1mxZ9zWjKTXYjRD0etOUsW6xPSYT0byvv6IiDiXEgKyA";
-    private static final String LIST_ID = "Октябрь 2025";
+    private String SPREADSHEET_ID;
+    private String LIST_ID;
+    private Sheets sheetsService;
 
+    // Конструктор для чтения конфигурации из файла
     public GoogleSheetsService() throws IOException, GeneralSecurityException {
+        loadConfig();  // Загружаем конфигурацию
         this.sheetsService = getSheetsService();
     }
+
+    private void loadConfig() throws IOException {
+        Properties properties = new Properties();
+
+        // Загружаем конфигурацию из файла
+        try (FileInputStream inputStream = new FileInputStream(CONFIG_FILE_PATH)) {
+            properties.load(inputStream);
+
+            // Извлекаем параметры из файла
+            this.SPREADSHEET_ID = properties.getProperty("spreadsheet.id");
+            this.LIST_ID = properties.getProperty("sheet.id");
+
+            // Если параметры не найдены, выводим ошибку
+            if (SPREADSHEET_ID == null || LIST_ID == null) {
+                System.err.println("Не удалось найти необходимые параметры в файле конфигурации.");
+            }
+
+        } catch (IOException e) {
+            e.printStackTrace();
+            System.err.println("Ошибка при чтении файла с конфигурацией.");
+            throw e;  // Пробрасываем ошибку дальше
+        }
+    }
+
 
     public boolean checkNumbers(String start, String end) {
         try {
@@ -61,7 +90,9 @@ public class GoogleSheetsService {
                         String cellValue = row.get(0).toString().trim();
                         int number = Integer.parseInt(cellValue);
                         if (base.contains(number)){
-                            if (number >= startNum && number <= endNum) {rowNumbers.add(String.valueOf(i + 1));}
+                            if (number >= startNum+1 && number <= endNum+1) {
+                                rowNumbers.add(String.valueOf(i + 1));
+                            }
                             else {continue;}
                         }
                     } catch (NumberFormatException e) { continue;}
@@ -114,16 +145,16 @@ public class GoogleSheetsService {
                         .execute();
 
                 // Обновляем данные в колонке P
-                List<Object> charCountRow = new ArrayList<>();
-                charCountRow.add(post.getCharCount());  // P - CharCount
-
-                String rangeP = LIST_ID + "!P" + (postNumber);
-                ValueRange bodyP = new ValueRange().setValues(List.of(charCountRow));
-
-                sheetsService.spreadsheets().values()
-                        .update(SPREADSHEET_ID, rangeP, bodyP)
-                        .setValueInputOption("RAW")
-                        .execute();
+//                List<Object> charCountRow = new ArrayList<>();
+//                charCountRow.add(post.getCharCount());  // P - CharCount
+//
+//                String rangeP = LIST_ID + "!P" + (postNumber);
+//                ValueRange bodyP = new ValueRange().setValues(List.of(charCountRow));
+//
+//                sheetsService.spreadsheets().values()
+//                        .update(SPREADSHEET_ID, rangeP, bodyP)
+//                        .setValueInputOption("RAW")
+//                        .execute();
             }
         }
     }

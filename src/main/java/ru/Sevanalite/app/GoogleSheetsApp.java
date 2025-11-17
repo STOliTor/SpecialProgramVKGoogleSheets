@@ -450,6 +450,9 @@ public class GoogleSheetsApp extends Application {
         TextField ggPathField = new TextField(tokenConfig.getGoogleToken());
         ggPathField.setPromptText("Укажите путь к JSON-файлу сервисного аккаунта");
 
+        TextField spreadsheetIdField = new TextField(tokenConfig.getSpreadsheetId());
+        TextField sheetIdField = new TextField(tokenConfig.getSheetId());
+
         Button browseBtn = new Button("Выбрать файл...");
 
 
@@ -488,7 +491,9 @@ public class GoogleSheetsApp extends Application {
             tokenConfig.setVkToken(vkField.getText());
             tokenConfig.setTgToken(tgField.getText());
             tokenConfig.setOkToken(okField.getText());
-            tokenConfig.setGoogleToken(ggPathField.getText()); // сохраняем путь
+            tokenConfig.setGoogleToken(ggPathField.getText());
+            tokenConfig.setSpreadsheetId(spreadsheetIdField.getText());  // Сохраняем ID таблицы
+            tokenConfig.setSheetId(sheetIdField.getText());  // Сохраняем ID листа
             tokenConfig.saveTokens();
             stage.close();
         });
@@ -500,6 +505,8 @@ public class GoogleSheetsApp extends Application {
             tgField.setText(tokenConfig.getTgToken());
             okField.setText(tokenConfig.getOkToken());
             ggPathField.setText(tokenConfig.getGoogleToken());
+            spreadsheetIdField.setText(tokenConfig.getSpreadsheetId());
+            sheetIdField.setText(tokenConfig.getSheetId());
             selectedFileLabel.setText("Текущий файл: " + tokenConfig.getGoogleToken());
         });
 
@@ -509,11 +516,13 @@ public class GoogleSheetsApp extends Application {
                 new Label("OK Token:"), okField,
                 new Label("Путь к JSON-файлу Google API:"), googlePathRow,
                 selectedFileLabel,
+                new Label("ID таблицы:"), spreadsheetIdField,
+                new Label("ID листа:"), sheetIdField,
                 new HBox(10, saveBtn, cancelBtn, currentBtn)  // без browseBtn!
         );
         layout.setPadding(new Insets(15));
 
-        Scene scene = new Scene(layout, 550, 350);
+        Scene scene = new Scene(layout, 550, 500);
         stage.setScene(scene);
         stage.show();
     }
