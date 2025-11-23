@@ -96,12 +96,6 @@ public class RequestPostImp  implements RequestService {
                             e.printStackTrace();
                         }
                         break;
-//                case "Telegram":
-//                      post = serviceTG.getPostData(link);
-//                    break;
-//                case "OK":
-//                    post = processOK(link);
-//                    break;
                     default:
                         System.out.println("Неизвестный сайт: " + link + " Номер: " + (i + 1));
                         start++;
