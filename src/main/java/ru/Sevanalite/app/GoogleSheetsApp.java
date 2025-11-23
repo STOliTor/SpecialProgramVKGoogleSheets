@@ -20,6 +20,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
+import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import org.springframework.stereotype.Component;
 import ru.Sevanalite.config.TokenConfig;
@@ -27,6 +28,7 @@ import ru.Sevanalite.entity.RequestPost;
 import ru.Sevanalite.service.GoogleSheetsService;
 import ru.Sevanalite.service.RequestPostImp;
 import ru.Sevanalite.service.ServiceVK;
+import ru.Sevanalite.SevanaLiteApplication;
 
 import java.io.*;
 import java.util.ArrayList;
@@ -35,18 +37,11 @@ import java.util.List;
 
 public class GoogleSheetsApp extends Application {
 
-    private ApplicationContext springContext;
+    private ConfigurableApplicationContext springContext;
     private RequestPostImp requestPostImp;
     private GoogleSheetsService googleSheetsService;
     private ServiceVK serviceVK;
 
-
-    public void setSpringContext(ApplicationContext springContext) {
-        this.springContext = springContext;
-        this.requestPostImp = springContext.getBean(RequestPostImp.class);
-        this.googleSheetsService = springContext.getBean(GoogleSheetsService.class);
-        this.serviceVK = springContext.getBean(ServiceVK.class);
-    }
 
     public GoogleSheetsApp() {
         // Конструктор оставляем пустым
@@ -56,16 +51,26 @@ public class GoogleSheetsApp extends Application {
 
     @Override
     public void init() {
-        springContext = new AnnotationConfigApplicationContext("ru/Sevanalite");
-        this.requestPostImp = springContext.getBean(RequestPostImp.class);
-        this.googleSheetsService = springContext.getBean(GoogleSheetsService.class);
-        this.serviceVK = springContext.getBean(ServiceVK.class);
+        // Получаем Spring контекст из главного класса
+        this.springContext = SevanaLiteApplication.getContext();
+        if (springContext != null) {
+            this.requestPostImp = springContext.getBean(RequestPostImp.class);
+            this.googleSheetsService = springContext.getBean(GoogleSheetsService.class);
+            this.serviceVK = springContext.getBean(ServiceVK.class);
+            log.info("Spring services initialized successfully");
+        } else {
+            log.error("Spring context is not available");
+        }
     }
 
     @Override
     public void start(Stage primaryStage) throws Exception {
 
         try {
+            if (requestPostImp == null || googleSheetsService == null || serviceVK == null) {
+                showError("Не удалось инициализировать сервисы приложения");
+                return;
+            }
             primaryStage.show();
         } catch (Exception e) {
             throw e;
@@ -101,6 +106,15 @@ public class GoogleSheetsApp extends Application {
         primaryStage.setTitle("Главное меню");
         primaryStage.setScene(scene);
         primaryStage.show();
+    }
+    private void showError(String message) {
+        Platform.runLater(() -> {
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Ошибка");
+            alert.setHeaderText(null);
+            alert.setContentText(message);
+            alert.showAndWait();
+        });
     }
 
 

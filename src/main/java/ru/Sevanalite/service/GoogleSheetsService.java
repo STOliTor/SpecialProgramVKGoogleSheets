@@ -4,6 +4,9 @@ import com.google.api.client.googleapis.javanet.GoogleNetHttpTransport;
 import com.google.api.client.json.gson.GsonFactory;
 import com.google.api.services.sheets.v4.Sheets;
 import com.google.api.services.sheets.v4.SheetsScopes;
+import com.google.api.services.sheets.v4.model.BatchGetValuesResponse;
+import com.google.api.services.sheets.v4.model.BatchUpdateValuesRequest;
+import com.google.api.services.sheets.v4.model.BatchUpdateValuesResponse;
 import com.google.api.services.sheets.v4.model.ValueRange;
 import com.google.auth.http.HttpCredentialsAdapter;
 import com.google.auth.oauth2.GoogleCredentials;
@@ -126,37 +129,53 @@ public class GoogleSheetsService {
     }
 
     public void updateDataInSheet(List<RequestPost> requestPosts, int startNumber, int endNumber) throws IOException {
+
+        List<ValueRange> updates = new ArrayList<>();
+
         for (RequestPost post : requestPosts) {
-            int postNumber = Integer.parseInt(post.getID())+1;  // ID поста соответствует номеру в таблице
+            int postNumber = Integer.parseInt(post.getID()) + 1;  // ID=номер строки + offset 1
 
-            if (postNumber >= startNumber+1 && postNumber <= endNumber+1) {
-                // Обновляем данные в колонках K-L
-                List<Object> updatedRow = new ArrayList<>();
-//                updatedRow.add(post.getMembersCount());  // J - Количество подписчиков
-                updatedRow.add(post.getViews());         // K - Просмотры
-                updatedRow.add(post.getSumInteractions()); // L - Взаимодействия
+            if (postNumber >= startNumber + 1 && postNumber <= endNumber + 1) {
 
-                String rangeK_L = LIST_ID+ "!K" + (postNumber) + ":L" + (postNumber);
-                ValueRange bodyK_L = new ValueRange().setValues(List.of(updatedRow));
+                // Данные для K–L
+                List<Object> updatedRow = List.of(
+                        post.getViews(),           // K
+                        post.getSumInteractions()  // L
+                );
 
-                sheetsService.spreadsheets().values()
-                        .update(SPREADSHEET_ID, rangeK_L, bodyK_L)
-                        .setValueInputOption("RAW")
-                        .execute();
+                String rangeK_L = LIST_ID + "!K" + postNumber + ":L" + postNumber;
 
-                // Обновляем данные в колонке P
-//                List<Object> charCountRow = new ArrayList<>();
-//                charCountRow.add(post.getCharCount());  // P - CharCount
-//
-//                String rangeP = LIST_ID + "!P" + (postNumber);
-//                ValueRange bodyP = new ValueRange().setValues(List.of(charCountRow));
-//
-//                sheetsService.spreadsheets().values()
-//                        .update(SPREADSHEET_ID, rangeP, bodyP)
-//                        .setValueInputOption("RAW")
-//                        .execute();
+                updates.add(
+                        new ValueRange()
+                                .setRange(rangeK_L)
+                                .setValues(List.of(updatedRow))
+                );
+
+                // Если нужно обновлять P — просто раскомментируй ↓
+//            updates.add(
+//                    new ValueRange()
+//                            .setRange(LIST_ID + "!P" + postNumber)
+//                            .setValues(List.of(List.of(post.getCharCount())))
+//            );
             }
         }
+
+        if (updates.isEmpty()) {
+            System.out.println("Нет данных для обновления.");
+            return;
+        }
+
+        // Выполняем один batchUpdate
+        BatchUpdateValuesRequest batchUpdateRequest = new BatchUpdateValuesRequest()
+                .setValueInputOption("RAW")
+                .setData(updates);
+
+        BatchUpdateValuesResponse response = sheetsService.spreadsheets()
+                .values()
+                .batchUpdate(SPREADSHEET_ID, batchUpdateRequest)
+                .execute();
+
+        System.out.println("Обновлено диапазонов: " + response.getTotalUpdatedRows());
     }
 
 
@@ -165,13 +184,13 @@ public class GoogleSheetsService {
 
         String rangeB = "'" + LIST_ID + "'!B:B";
 
+        // 1. Считываем весь столбец B
         ValueRange responseB = getSheetsService()
                 .spreadsheets()
                 .values()
                 .get(SPREADSHEET_ID, rangeB)
                 .execute();
 
-        List<String> rowNumbers = new ArrayList<>();
         List<List<Object>> valuesB = responseB.getValues();
 
         if (valuesB == null || valuesB.isEmpty()) {
@@ -181,55 +200,62 @@ public class GoogleSheetsService {
 
         System.out.println("Поиск чисел от " + start + " до " + end + " в столбце B...");
 
-        // Находим номера строк с числами в диапазоне
-        for (int i = 0; i < valuesB.size(); i++) {
-            List<Object> row = valuesB.get(i);
-            if (row != null && !row.isEmpty() && row.get(0) != null) {
-                try {
-                    String cellValue = row.get(0).toString().trim();
-                    int number = Integer.parseInt(cellValue);
+        List<String> rowNumbers = new ArrayList<>();
 
+        // 2. Находим строки, подходящие по диапазону
+        for (int i = 0; i < valuesB.size(); i++) {
+            if (valuesB.get(i) != null && !valuesB.get(i).isEmpty()) {
+                try {
+                    int number = Integer.parseInt(valuesB.get(i).get(0).toString().trim());
                     if (number >= start && number <= end) {
                         rowNumbers.add(String.valueOf(i + 1));
-                        System.out.println("Найдено подходящее число: " + cellValue + " в строке " + (i + 1));
+                        System.out.println("Найдено подходящее число в строке " + (i + 1));
                     }
-                } catch (NumberFormatException e) {
-                    continue;
-                }
+                } catch (NumberFormatException ignored) {}
             }
         }
 
-        System.out.println("Найдено " + rowNumbers.size() + " строк с числами в диапазоне");
-
-        // Если не нашли подходящих строк, возвращаем пустой список
         if (rowNumbers.isEmpty()) {
             return new ArrayList<>();
         }
 
-        // Теперь получаем данные из столбца H для найденных строк
+        System.out.println("Найдено " + rowNumbers.size() + " строк. Загружаем столбец G батч-запросом...");
+
+        // 3. Формируем список всех диапазонов Gx:Gx
+        List<String> ranges = new ArrayList<>();
+        for (String row : rowNumbers) {
+            ranges.add("'" + LIST_ID + "'!G" + row);
+        }
+
+        // 4. Выполняем один batchGet запрос
+        BatchGetValuesResponse batchResponse = getSheetsService()
+                .spreadsheets()
+                .values()
+                .batchGet(SPREADSHEET_ID)
+                .setRanges(ranges)
+                .execute();
+
         List<String> result = new ArrayList<>();
 
-        for (String rowNumber : rowNumbers) {
-            String rangeH = "'" + LIST_ID + "'!G" + rowNumber + ":G" + rowNumber;
+        // 5. Разбираем ответы по порядку
+        List<ValueRange> valueRanges = batchResponse.getValueRanges();
+        for (int i = 0; i < valueRanges.size(); i++) {
+            ValueRange vr = valueRanges.get(i);
+            List<List<Object>> vals = vr.getValues();
 
-            ValueRange responseH = getSheetsService()
-                    .spreadsheets()
-                    .values()
-                    .get(SPREADSHEET_ID, rangeH)
-                    .execute();
-
-            List<List<Object>> valuesH = responseH.getValues();
-
-            if (valuesH != null && !valuesH.isEmpty() && !valuesH.get(0).isEmpty()) {
-                String cellValueH = valuesH.get(0).get(0).toString().trim();
-                result.add(cellValueH);
-                System.out.println("Строка " + rowNumber + ": значение из столбца G = '" + cellValueH + "'");
+            if (vals != null && !vals.isEmpty() && !vals.get(0).isEmpty()) {
+                String value = vals.get(0).get(0).toString().trim();
+                result.add(value);
+                System.out.println("Строка " + rowNumbers.get(i)
+                        + ": значение из столбца G = '" + value + "'");
             } else {
-                System.out.println("Строка " + rowNumber + ": нет данных в столбце G");
+                System.out.println("Строка " + rowNumbers.get(i)
+                        + ": нет данных в столбце G");
             }
         }
 
         System.out.println("Получено " + result.size() + " значений из столбца G");
+
         return result;
     }
 

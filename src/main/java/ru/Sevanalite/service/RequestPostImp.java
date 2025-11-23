@@ -90,7 +90,7 @@ public class RequestPostImp  implements RequestService {
                         System.out.println("Успешно обработана VK ссылка: " + link);
 
                         try {
-                            Thread.sleep(3500);
+                            Thread.sleep(1200);
                         } catch (InterruptedException e) {
                             Thread.currentThread().interrupt();
                             e.printStackTrace();

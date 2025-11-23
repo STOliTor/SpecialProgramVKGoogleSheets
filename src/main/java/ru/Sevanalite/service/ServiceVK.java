@@ -80,12 +80,12 @@ public class ServiceVK {
 
         requestPost.setSource("ВК");
 
-        String groupLink = extractGroupLink(rawText, ownerId);
-        requestPost.setGroupLink(groupLink);
+//        String groupLink = extractGroupLink(rawText, ownerId);
+//        requestPost.setGroupLink(groupLink);
 
-        requestPost.setGroupName(getGroupName(groupLink, requestPost.getSource()));
+//        requestPost.setGroupName(getGroupName(groupLink, requestPost.getSource()));
 
-        requestPost.setMembersCount(getGroupMembersCount(groupLink));
+//        requestPost.setMembersCount(getGroupMembersCount(groupLink));
 
         requestPost.setSumInteractions(getSumPostInteractions(ownerId, postId));
 
@@ -288,7 +288,12 @@ public class ServiceVK {
             JsonNode post = root.path("response").get(0);
 
             if (post.has("views")) {
-                return post.path("views").path("count").asInt(0);
+                Integer views = post.path("views").path("count").asInt(0);
+                if (views < 1000) {
+                    return views;
+                }
+                else return ((views + 50) / 100) * 100;
+//                return post.path("views").path("count").asInt(0);
             } else {
                 System.out.println("Поле 'views' не найдено в ответе API");
                 return 0;
@@ -299,6 +304,13 @@ public class ServiceVK {
             e.printStackTrace();
             return null;
         }
+    }
+
+    public static int roundToHundreds(int value) {
+        if (value < 1000) {
+            return value;
+        }
+        return ((value + 50) / 100) * 100;
     }
 
 }
