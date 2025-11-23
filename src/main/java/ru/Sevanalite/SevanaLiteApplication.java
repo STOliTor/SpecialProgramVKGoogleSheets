@@ -1,6 +1,7 @@
 package ru.Sevanalite;
 
 import javafx.application.Application;
+import lombok.Getter;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.context.ConfigurableApplicationContext;
@@ -9,20 +10,19 @@ import ru.Sevanalite.app.GoogleSheetsApp;
 @SpringBootApplication
 public class SevanaLiteApplication {
 
+    @Getter
     private static ConfigurableApplicationContext context;
 
     public static void main(String[] args) {
-        // Сначала запускаем Spring БЕЗ веб-сервера
+        // Запуск спринга без веб-сервера
         context = new SpringApplicationBuilder(SevanaLiteApplication.class)
-                .headless(false) // ВАЖНО для JavaFX
-                .web(org.springframework.boot.WebApplicationType.NONE) // ОТКЛЮЧАЕМ веб-сервер
+                .headless(false)
+                .web(org.springframework.boot.WebApplicationType.NONE)
                 .run(args);
 
-        // Затем запускаем JavaFX
+        // Запуск JavaFX
         Application.launch(GoogleSheetsApp.class, args);
     }
 
-    public static ConfigurableApplicationContext getContext() {
-        return context;
-    }
+
 }
