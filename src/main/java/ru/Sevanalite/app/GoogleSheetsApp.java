@@ -22,7 +22,6 @@ import ru.Sevanalite.SevanaLiteApplication;
 import java.io.*;
 import java.util.List;
 
-
 public class GoogleSheetsApp extends Application {
 
     private ConfigurableApplicationContext springContext;
@@ -72,6 +71,7 @@ public class GoogleSheetsApp extends Application {
         primaryStage.show();
     }
 
+    // Окно обновления данных
     private void onRefreshData(Stage ownerStage) {
         Stage updateStage = new Stage();
         updateStage.setTitle("Обновление данных таблицы");
@@ -88,33 +88,30 @@ public class GoogleSheetsApp extends Application {
         TextField endNumberField = new TextField();
         endNumberField.setPromptText("Конечный номер");
 
-        // Кнопка для проверки номеров
         Button checkButton = new Button("Проверить номера");
 
         Button updateButton = new Button("Обновить данные");
-        updateButton.setDisable(true); // Кнопка будет неактивной до проверки номеров
+        updateButton.setDisable(true);
 
         checkButton.setOnAction(e -> onCheckNumbers(startNumberField, endNumberField, checkButton, updateButton));
 
         updateButton.setOnAction(e -> onUpdateData(startNumberField, endNumberField));
 
-        // Кнопка для отмены
         Button cancelButton = new Button("Отмена");
         cancelButton.setOnAction(e -> updateStage.close());
 
-        // Компонуем элементы в layout
         VBox layout = new VBox(10,
                 new Label("Начальный номер:"), startNumberField,
                 new Label("Конечный номер:"), endNumberField,
                 checkButton, updateButton, cancelButton);
         layout.setPadding(new Insets(15));
 
-        // Создаем сцену и показываем окно
         Scene scene = new Scene(layout, 400, 300);
         updateStage.setScene(scene);
         updateStage.show();
     }
 
+    // главная кнопка обновления в окне обновления
     private void onUpdateData(TextField startNumberField, TextField endNumberField) {
         try {
             // Получаем начальный и конечный номера
@@ -157,7 +154,7 @@ public class GoogleSheetsApp extends Application {
             googleSheetsService.updateDataInSheet(requestPosts, start, end);
 
             // Показываем сообщение об успешном обновлении данных
-            showAlert("Успешно!", "Данные обновлены для номеров с " + start + " по " + end);
+            showAlert("Выполнено!", "Данные обновлены для номеров с " + start + " по " + end);
 
         } catch (Exception e) {
             showAlert("Ошибка", "Произошла ошибка при обновлении данных: " + e.getMessage());

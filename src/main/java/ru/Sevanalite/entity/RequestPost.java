@@ -20,7 +20,5 @@ public class RequestPost {
 
     private int sumInteractions;
 
-
-
 }
 

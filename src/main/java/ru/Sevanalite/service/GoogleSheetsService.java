@@ -25,7 +25,6 @@ import java.util.Properties;
 @Service
 public class GoogleSheetsService {
 
-
     private static final String CONFIG_FILE_PATH = "tokens.properties"; // Путь к файлу с конфигурацией
     private static final String APPLICATION_NAME = "Google Sheets Example";
     private static final List<String> SCOPES = Arrays.asList(SheetsScopes.SPREADSHEETS);
